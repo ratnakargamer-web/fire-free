@@ -312,6 +312,26 @@
   async function initGoogleSignIn() {
     const mount = document.getElementById('google-signin-btn');
     if (!mount) return;
+    if (window.AndroidAuth && typeof window.AndroidAuth.signInWithGoogle === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'play-btn';
+      btn.style.cssText = 'background:#ffffff;color:#111827;border:1px solid #d1d5db;display:flex;align-items:center;justify-content:center;gap:8px;width:280px;font-weight:700;';
+      btn.textContent = 'G  Continue with Google';
+      btn.onclick = () => {
+        document.getElementById('auth-error').classList.add('hidden');
+        window.AndroidAuth.signInWithGoogle();
+      };
+      mount.innerHTML = '';
+      mount.appendChild(btn);
+      window.onNativeGoogleToken = (credential) => handleGoogleCredential({ credential });
+      window.onNativeGoogleError = (msg) => {
+        const errEl = document.getElementById('auth-error');
+        errEl.textContent = msg || 'Google Sign-In failed.';
+        errEl.classList.remove('hidden');
+      };
+      return;
+    }
     let clientId = '';
     try {
       const cfg = await api('/api/config');
