@@ -67,8 +67,8 @@ window.FireFreeGame = (() => {
   btnFire.addEventListener('touchstart', (e) => { e.preventDefault(); touchFire = true; });
   btnFire.addEventListener('touchend', () => { touchFire = false; });
 
-  function connect({ name, token, bundleId, colors, onReward, onEliminated, onHud }) {
-    callbacks = { onReward, onEliminated, onHud };
+  function connect({ name, token, bundleId, colors, onReward, onEliminated, onHud, onPeersChange }) {
+    callbacks = { onReward, onEliminated, onHud, onPeersChange };
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
     if (ws) ws.close();
     ws = new WebSocket(`${proto}//${location.host}`);
@@ -82,7 +82,12 @@ window.FireFreeGame = (() => {
         ws.send(JSON.stringify({ type: 'join', name, token, bundleId, colors }));
       } else if (msg.type === 'state') {
         state = msg;
+        if (window.FireFreeVoice) window.FireFreeVoice.syncPlayers(state.players || []);
         if (callbacks.onHud) callbacks.onHud(state, myId);
+      } else if (msg.type === 'rtc_signal') {
+        if (window.FireFreeVoice) window.FireFreeVoice.handleSignal(msg.fromId, msg.fromName, msg.signal);
+      } else if (msg.type === 'joined') {
+        if (window.FireFreeVoice) window.FireFreeVoice.attach(ws, myId, callbacks.onPeersChange);
       } else if (msg.type === 'hitmarker') {
         hitmarkerTimer = 0.16;
         hitmarkerCrit = msg.crit;
@@ -105,12 +110,16 @@ window.FireFreeGame = (() => {
   }
   function heal() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'heal' })); }
   function reload() { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'reload' })); }
+  function sendEmote(emote) {
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'emote', emote }));
+  }
   function stop() {
     running = false;
+    if (window.FireFreeVoice) window.FireFreeVoice.stop();
     if (ws) { ws.close(); ws = null; }
   }
 
-  function drawCharacter(x, y, angle, colors, name, hp, isMe) {
+  function drawCharacter(x, y, angle, colors, name, hp, isMe, emote) {
     const c = colors || { primary: '#f5b82e', secondary: '#1a1408', accent: '#ffe680', cap: '#f5b82e', chain: '#fff0a8' };
     ctx.save();
     ctx.translate(x, y);
@@ -162,6 +171,11 @@ window.FireFreeGame = (() => {
     ctx.fillRect(-18, -24, 36, 4);
     ctx.fillStyle = hp > 45 ? '#22c55e' : '#ff3b5c';
     ctx.fillRect(-18, -24, 36 * Math.max(0, hp / 100), 4);
+    if (emote) {
+      ctx.font = 'bold 14px system-ui';
+      ctx.fillStyle = '#ffe680';
+      ctx.fillText(emote, 0, -44);
+    }
     ctx.restore();
   }
 
@@ -257,7 +271,7 @@ window.FireFreeGame = (() => {
     // Players
     for (const p of state.players) {
       if (!p.alive) continue;
-      drawCharacter(p.x, p.y, p.angle, p.colors, p.name, p.hp, p.id === myId);
+      drawCharacter(p.x, p.y, p.angle, p.colors, p.name, p.hp, p.id === myId, p.emote);
     }
 
     // Bullets
@@ -305,5 +319,5 @@ window.FireFreeGame = (() => {
     requestAnimationFrame(loop);
   }
 
-  return { connect, respawn, heal, reload, stop };
+  return { connect, respawn, heal, reload, sendEmote, stop };
 })();

@@ -152,6 +152,26 @@
 
     <div id="toast" class="toast hidden"></div>
 
+    <!-- VOICE CONTROLS (MIC / SPEAKER / TEAMMATE MUTE) -->
+    <div id="voice-panel" class="voice-panel">
+      <button id="mic-btn" class="hud-btn">🎙️ OFF</button>
+      <button id="spk-btn" class="hud-btn">🔊 ON</button>
+      <button id="emote-toggle-btn" class="hud-btn">😎 EMOTE</button>
+      <div id="teammate-mute-list" class="teammate-mute-list"></div>
+    </div>
+
+    <!-- 8 EMOTES BAR -->
+    <div id="emote-bar" class="emote-bar hidden">
+      <button class="emote-btn" data-emote="👋 Wave">👋</button>
+      <button class="emote-btn" data-emote="🔥 Hype">🔥</button>
+      <button class="emote-btn" data-emote="💃 Dance">💃</button>
+      <button class="emote-btn" data-emote="😂 Laugh">😂</button>
+      <button class="emote-btn" data-emote="👑 Crown">👑</button>
+      <button class="emote-btn" data-emote="🙏 Namaste">🙏</button>
+      <button class="emote-btn" data-emote="💪 Flex">💪</button>
+      <button class="emote-btn" data-emote="🎯 GG">🎯</button>
+    </div>
+
     <div class="hud-bottom">
       <div class="hp-wrap">
         <div class="hp-bar"><div id="hp-fill" class="hp-fill"></div></div>
@@ -182,6 +202,7 @@
     </div>
   </div>
 
+  <script src="voice.js"></script>
   <script src="game.js"></script>
   <script src="app.js"></script>
 </body>

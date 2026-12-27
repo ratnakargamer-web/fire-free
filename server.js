@@ -463,6 +463,24 @@ wss.on('connection', (ws) => {
       player.ammo = MAX_AMMO; player.reloadingUntil = 0; player.medkits = 2;
       if (msg.colors) player.colors = sanitizeColors(msg.colors);
       ensureBots();
+    } else if (msg.type === 'emote') {
+      if (player.alive) {
+        const em = String(msg.emote || '').slice(0, 12);
+        if (em) {
+          player.emote = em;
+          player.emoteUntil = Date.now() + 2600;
+        }
+      }
+    } else if (msg.type === 'rtc_signal' && msg.targetId) {
+      const target = players.get(String(msg.targetId));
+      if (target && !target.isBot && target.ws) {
+        sendTo(target.ws, {
+          type: 'rtc_signal',
+          fromId: id,
+          fromName: player.name,
+          signal: msg.signal
+        });
+      }
     }
   });
 
@@ -591,7 +609,8 @@ setInterval(() => {
         id: p.id, uid: p.uid, name: p.name, level: p.level, isBot: p.isBot,
         x: Math.round(p.x), y: Math.round(p.y), angle: Number(p.angle.toFixed(2)),
         hp: Math.round(p.hp), alive: p.alive, kills: p.kills, ammo: p.ammo,
-        reloading: p.reloadingUntil > now, medkits: p.medkits, colors: p.colors
+        reloading: p.reloadingUntil > now, medkits: p.medkits, colors: p.colors,
+        emote: p.emoteUntil > now ? p.emote : ''
       })),
       bullets: bullets.map((b) => ({ x: Math.round(b.x), y: Math.round(b.y), color: b.color })),
       loot,

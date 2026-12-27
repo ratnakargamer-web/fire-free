@@ -4,12 +4,24 @@
   const CHAR_KEY = 'fire_free_char_v1';
 
   const CHARACTERS = {
-    'PRC Live': { perk: 'All-Rounder Leader', aura: '#f5b82e' },
-    'PRC Vexas': { perk: 'Rapid Assault', aura: '#ff2d55' },
-    'PRC Sonic': { perk: 'High Speed Runner', aura: '#22d3ee' },
-    'PRC Thor': { perk: 'Heavy Armor', aura: '#a855f7' },
-    'PRC SP': { perk: 'Sniper Precision', aura: '#10b981' }
+    'PRC Live': { perk: 'All-Rounder Leader', aura: '#f5b82e', line: 'Fire Free! Squad ready!' },
+    'PRC Vexas': { perk: 'Rapid Assault', aura: '#ff2d55', line: 'Are gaadi nikaal, gaadi nikaal!' },
+    'PRC Sonic': { perk: 'High Speed Runner', aura: '#22d3ee', line: 'Ab to bol de, ab to sach bol de!' },
+    'PRC Thor': { perk: 'Heavy Armor', aura: '#a855f7', line: 'Ab to bol de, ab to sach bol de!' },
+    'PRC SP': { perk: 'Sniper Precision', aura: '#10b981', line: 'One shot, one elimination!' }
   };
+
+  function speakCharLine(charName) {
+    try {
+      const line = CHARACTERS[charName]?.line;
+      if (!line || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(line);
+      u.lang = 'hi-IN';
+      u.rate = 1.05;
+      window.speechSynthesis.speak(u);
+    } catch { /* ignore speech errors */ }
+  }
 
   let token = localStorage.getItem(TOKEN_KEY) || '';
   let user = null;
@@ -280,7 +292,31 @@
     btn.onclick = () => {
       activeChar = btn.dataset.char;
       localStorage.setItem(CHAR_KEY, activeChar);
+      speakCharLine(activeChar);
       updateUI();
+    };
+  });
+
+  // Voice Chat & 8 Emotes UI
+  document.getElementById('mic-btn').onclick = async (e) => {
+    if (!window.FireFreeVoice) return;
+    const on = await window.FireFreeVoice.toggleMic();
+    e.currentTarget.textContent = on ? '🎙️ ON' : '🎙️ OFF';
+    e.currentTarget.classList.toggle('voice-on', on);
+  };
+  document.getElementById('spk-btn').onclick = (e) => {
+    if (!window.FireFreeVoice) return;
+    const muted = window.FireFreeVoice.toggleSpeakerMute();
+    e.currentTarget.textContent = muted ? '🔇 OFF' : '🔊 ON';
+    e.currentTarget.classList.toggle('voice-muted', muted);
+  };
+  document.getElementById('emote-toggle-btn').onclick = () => {
+    document.getElementById('emote-bar').classList.toggle('hidden');
+  };
+  document.querySelectorAll('.emote-btn').forEach((btn) => {
+    btn.onclick = () => {
+      window.FireFreeGame.sendEmote(btn.dataset.emote);
+      document.getElementById('emote-bar').classList.add('hidden');
     };
   });
 
@@ -346,6 +382,16 @@
       colors: getActiveColors(),
       onReward: (amount, reason) => {
         showToast(`+${amount} 💎 ${reason}`);
+      },
+      onPeersChange: (peers) => {
+        const list = document.getElementById('teammate-mute-list');
+        if (!list) return;
+        list.innerHTML = peers.map((p) =>
+          `<button class="peer-mute-btn ${p.muted ? 'voice-muted' : ''}" data-peer="${p.id}">${p.muted ? '🔇' : '🔊'} ${p.name}</button>`
+        ).join('');
+        list.querySelectorAll('.peer-mute-btn').forEach((btn) => {
+          btn.onclick = () => window.FireFreeVoice && window.FireFreeVoice.togglePeerMute(btn.dataset.peer);
+        });
       },
       onEliminated: (by, kills) => {
         document.getElementById('elim-info').textContent = `Eliminated by ${by} • Kills: ${kills}`;
