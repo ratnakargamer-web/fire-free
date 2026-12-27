@@ -267,6 +267,55 @@
     }
   };
 
+  // Google Sign-In (direct Gmail account picker)
+  async function handleGoogleCredential(response) {
+    const errEl = document.getElementById('auth-error');
+    errEl.classList.add('hidden');
+    try {
+      const data = await api('/api/auth/google', {
+        method: 'POST',
+        body: JSON.stringify({ credential: response.credential })
+      });
+      token = data.token;
+      localStorage.setItem(TOKEN_KEY, token);
+      user = data.user;
+      enterLobby();
+    } catch (err) {
+      errEl.textContent = err.message || 'Google login failed.';
+      errEl.classList.remove('hidden');
+    }
+  }
+  async function initGoogleSignIn() {
+    const mount = document.getElementById('google-signin-btn');
+    if (!mount) return;
+    let clientId = '';
+    try {
+      const cfg = await api('/api/config');
+      clientId = cfg.googleClientId || '';
+    } catch { return; }
+    if (!clientId) return;
+    const tryRender = (tries = 0) => {
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: handleGoogleCredential,
+          ux_mode: 'popup'
+        });
+        window.google.accounts.id.renderButton(mount, {
+          theme: 'filled_black',
+          size: 'large',
+          shape: 'pill',
+          text: 'continue_with',
+          width: 280
+        });
+      } else if (tries < 20) {
+        setTimeout(() => tryRender(tries + 1), 250);
+      }
+    };
+    tryRender();
+  }
+  initGoogleSignIn();
+
   // Lobby tabs
   document.querySelectorAll('[data-tab]').forEach((btn) => {
     btn.onclick = () => {

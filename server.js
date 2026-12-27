@@ -1,5 +1,6 @@
 const express = require('express');
 const http = require('http');
+const https = require('https');
 const path = require('path');
 const fs = require('fs');
 const WebSocket = require('ws');
@@ -10,6 +11,7 @@ const server = http.createServer(app);
 const wss = new WebSocket.Server({ server });
 
 const PORT = process.env.PORT || 8080;
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '110274727809-vosu08kedjdt5rio7ujslhrolocn1p5e.apps.googleusercontent.com';
 const BUNDLES_PATH = path.join(__dirname, 'server', 'bundles.json');
 const DATA_DIR = path.join(__dirname, 'data');
 const USERS_PATH = path.join(DATA_DIR, 'users.json');
@@ -176,6 +178,89 @@ app.get('/health', (_req, res) => {
 });
 app.get('/api/bundles', (_req, res) => res.json(loadBundles()));
 app.get('/api/rewards', (_req, res) => res.json({ maxLevel: MAX_LEVEL, rewards: LEVEL_REWARDS }));
+app.get('/api/config', (_req, res) => res.json({ googleClientId: GOOGLE_CLIENT_ID }));
+
+function verifyGoogleIdToken(idToken) {
+  return new Promise((resolve, reject) => {
+    if (!idToken || typeof idToken !== 'string') return reject(new Error('Missing Google credential.'));
+    const url = `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`;
+    const req = https.get(url, { timeout: 8000 }, (resp) => {
+      let body = '';
+      resp.on('data', (chunk) => { body += chunk; });
+      resp.on('end', () => {
+        try {
+          const data = JSON.parse(body || '{}');
+          if (resp.statusCode !== 200 || data.error_description || data.error) {
+            return reject(new Error('Invalid Google token.'));
+          }
+          if (data.aud !== GOOGLE_CLIENT_ID) {
+            return reject(new Error('Google token audience mismatch.'));
+          }
+          if (data.email_verified !== 'true' && data.email_verified !== true) {
+            return reject(new Error('Google email is not verified.'));
+          }
+          if (!data.sub || !data.email) {
+            return reject(new Error('Incomplete Google profile.'));
+          }
+          resolve({
+            sub: String(data.sub),
+            email: String(data.email).toLowerCase(),
+            name: String(data.name || data.email.split('@')[0] || 'PRC Player').trim().slice(0, 18)
+          });
+        } catch {
+          reject(new Error('Failed to verify Google token.'));
+        }
+      });
+    });
+    req.on('timeout', () => { req.destroy(); reject(new Error('Google verification timed out.')); });
+    req.on('error', () => reject(new Error('Could not reach Google verification service.')));
+  });
+}
+
+app.post('/api/auth/google', async (req, res) => {
+  try {
+    const profile = await verifyGoogleIdToken(req.body?.credential);
+    const db = loadUsers();
+    let user = db.users.find((u) => u.googleSub === profile.sub || u.email === profile.email);
+    if (!user) {
+      const base = profile.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 14) || 'player';
+      let username = base;
+      let suffix = 1;
+      while (db.users.some((u) => u.username === username)) {
+        username = `${base.slice(0, 12)}${suffix++}`;
+      }
+      user = {
+        uid: String(db.nextUid++),
+        username,
+        email: profile.email,
+        googleSub: profile.sub,
+        name: profile.name || username,
+        passwordHash: '',
+        level: 1,
+        xp: 0,
+        diamonds: 500,
+        kills: 0,
+        matches: 0,
+        owned: ['golden-hiphop'],
+        equipped: 'golden-hiphop',
+        customColors: null,
+        mode: 'SOLO',
+        lastDaily: '',
+        createdAt: new Date().toISOString()
+      };
+      db.users.push(user);
+      saveUsers(db);
+    } else if (!user.googleSub) {
+      user.googleSub = profile.sub;
+      user.email = profile.email;
+      saveUsers(db);
+    }
+    const token = makeSession(user.uid);
+    res.json({ token, user: publicUser(user) });
+  } catch (err) {
+    res.status(401).json({ error: err.message || 'Google login failed.' });
+  }
+});
 
 app.post('/api/auth/register', (req, res) => {
   const username = String(req.body?.username || '').trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 20);
