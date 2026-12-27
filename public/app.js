@@ -267,6 +267,30 @@
     }
   };
 
+  // One-tap Guest Play (works instantly on APK & Web)
+  const guestBtn = document.getElementById('guest-btn');
+  if (guestBtn) {
+    guestBtn.onclick = async () => {
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+      guestBtn.disabled = true;
+      guestBtn.textContent = '⏳ STARTING GUEST...';
+      try {
+        const data = await api('/api/auth/guest', { method: 'POST' });
+        token = data.token;
+        localStorage.setItem(TOKEN_KEY, token);
+        user = data.user;
+        enterLobby();
+      } catch (err) {
+        errEl.textContent = err.message || 'Guest login failed.';
+        errEl.classList.remove('hidden');
+      } finally {
+        guestBtn.disabled = false;
+        guestBtn.textContent = '🎮 PLAY AS GUEST';
+      }
+    };
+  }
+
   // Google Sign-In (direct Gmail account picker)
   async function handleGoogleCredential(response) {
     const errEl = document.getElementById('auth-error');

@@ -308,6 +308,34 @@ app.post('/api/auth/login', (req, res) => {
   res.json({ token, user: publicUser(user) });
 });
 
+app.post('/api/auth/guest', (_req, res) => {
+  const db = loadUsers();
+  const uid = String(db.nextUid++);
+  const suffix = uid.slice(-4);
+  const user = {
+    uid,
+    username: `guest_${uid}`,
+    name: `Guest_${suffix}`,
+    isGuest: true,
+    passwordHash: '',
+    level: 1,
+    xp: 0,
+    diamonds: 500,
+    kills: 0,
+    matches: 0,
+    owned: ['golden-hiphop'],
+    equipped: 'golden-hiphop',
+    customColors: null,
+    mode: 'SOLO',
+    lastDaily: '',
+    createdAt: new Date().toISOString()
+  };
+  db.users.push(user);
+  saveUsers(db);
+  const token = makeSession(user.uid);
+  res.json({ token, user: publicUser(user) });
+});
+
 app.get('/api/profile', (req, res) => {
   const ctx = authUser(req, res);
   if (!ctx) return;
