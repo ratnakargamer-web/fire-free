@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fire Free — Online Battle Royale by PRC</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen" class="screen overlay">
+    <div class="auth-card">
+      <div class="brand" style="justify-content:center;margin-bottom:8px;">
+        <span class="badge">PRC</span>
+        <div>
+          <h1>FIRE FREE</h1>
+          <small>ONLINE • INDIA MAP • LEVEL 1–100</small>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-auth="login">LOGIN</button>
+        <button class="tab" data-auth="register">CREATE ID</button>
+      </div>
+      <div class="auth-fields">
+        <input id="auth-username" type="text" placeholder="Username (min 3 chars)" maxlength="20" />
+        <input id="auth-name" type="text" class="hidden" placeholder="Display Name (in-game)" maxlength="18" />
+        <input id="auth-password" type="password" placeholder="Password (min 4 chars)" />
+        <p id="auth-error" class="auth-error hidden"></p>
+        <button id="auth-submit" class="play-btn">🔥 LOGIN & PLAY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOBBY VIEW -->
+  <div id="lobby" class="screen hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge">PRC</span>
+        <div>
+          <h1>FIRE FREE</h1>
+          <small id="week-badge">INDIA MAP • SEASON 1</small>
+        </div>
+      </div>
+      <div class="currency-bar">
+        <div class="pill uid-pill">UID: <span id="user-uid">—</span></div>
+        <div class="pill lvl-pill">LVL <span id="user-level">1</span>/100</div>
+        <button id="claim-daily-btn" class="pill gold-btn">+100 Daily 💎</button>
+        <div class="pill diamonds">💎 <span id="diamond-count">500</span></div>
+        <div class="pill online-pill"><span class="dot"></span> ONLINE</div>
+      </div>
+    </header>
+
+    <main class="lobby-grid">
+      <!-- CHARACTER STAGE / SQUAD FORMATION -->
+      <section class="stage-card">
+        <div class="stage-label">
+          <span id="active-rarity" class="rarity mythic">MYTHIC</span>
+          <h2 id="active-bundle-name">Golden Hip-Hop</h2>
+          <div class="xp-wrap">
+            <div class="xp-bar"><div id="xp-fill" class="xp-fill"></div></div>
+            <small id="xp-text">LVL 1 • 0 / 100 XP</small>
+          </div>
+        </div>
+
+        <div class="mode-row">
+          <button class="mode-btn active" data-mode="SOLO">SOLO</button>
+          <button class="mode-btn" data-mode="DUO">DUO</button>
+          <button class="mode-btn" data-mode="SQUAD">SQUAD</button>
+        </div>
+
+        <div class="char-row">
+          <button class="char-btn active" data-char="PRC Live">PRC Live</button>
+          <button class="char-btn" data-char="PRC Vexas">PRC Vexas</button>
+          <button class="char-btn" data-char="PRC Sonic">PRC Sonic</button>
+          <button class="char-btn" data-char="PRC Thor">PRC Thor</button>
+          <button class="char-btn" data-char="PRC SP">PRC SP</button>
+        </div>
+
+        <canvas id="preview-canvas" width="380" height="270"></canvas>
+
+        <div class="profile-row">
+          <strong id="lobby-player-name">PRC Legend</strong>
+          <span class="muted">Map: <b>INDIA</b> • Kills: <b id="lobby-kills">0</b></span>
+        </div>
+        <button id="play-btn" class="play-btn">🔥 START MATCH (ONLINE)</button>
+      </section>
+
+      <!-- VAULT / SHOP / CUSTOMIZER / REWARDS / ACCOUNT -->
+      <section class="panel-card">
+        <div class="tabs">
+          <button class="tab active" data-tab="bundles">BUNDLES</button>
+          <button class="tab" data-tab="customize">CUSTOMIZE</button>
+          <button class="tab" data-tab="rewards">LVL 1–100</button>
+          <button class="tab" data-tab="account">ACCOUNT</button>
+        </div>
+
+        <div id="tab-bundles" class="tab-content active">
+          <div id="bundle-list" class="bundle-list"></div>
+        </div>
+
+        <div id="tab-customize" class="tab-content">
+          <p class="hint">Customize your active bundle colors live — synced online in matches!</p>
+          <div class="color-grid">
+            <label>Jacket / Primary <input type="color" id="col-primary" value="#f5b82e" /></label>
+            <label>Base / Secondary <input type="color" id="col-secondary" value="#1a1408" /></label>
+            <label>Glow / Accent <input type="color" id="col-accent" value="#ffe680" /></label>
+            <label>Cap / Headgear <input type="color" id="col-cap" value="#f5b82e" /></label>
+            <label>Gold Chain <input type="color" id="col-chain" value="#fff0a8" /></label>
+          </div>
+          <button id="reset-colors-btn" class="secondary-btn">Reset to Bundle Default</button>
+        </div>
+
+        <div id="tab-rewards" class="tab-content">
+          <p class="hint">Play matches, get eliminations & collect Diamond Crates to level up (hard-capped at <b>Level 100</b>).</p>
+          <div id="rewards-list" class="rewards-list"></div>
+        </div>
+
+        <div id="tab-account" class="tab-content">
+          <div class="account-box">
+            <div><small class="muted">PLAYER UID</small><h3 id="acc-uid">—</h3></div>
+            <div><small class="muted">USERNAME</small><h3 id="acc-username">—</h3></div>
+            <label class="field-label">CHANGE DISPLAY NAME</label>
+            <div class="inline-row">
+              <input id="rename-input" type="text" maxlength="18" placeholder="New display name" />
+              <button id="rename-btn" class="bundle-btn">SAVE NAME</button>
+            </div>
+            <hr class="sep" />
+            <div class="inline-row">
+              <button id="logout-btn" class="secondary-btn">LOGOUT</button>
+              <button id="delete-acc-btn" class="secondary-btn danger-btn">DELETE ACCOUNT</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- GAME VIEW -->
+  <div id="game-screen" class="screen hidden">
+    <canvas id="game-canvas"></canvas>
+
+    <div class="hud-top">
+      <div class="hud-stats">
+        <div class="stat-box">INDIA</div>
+        <div class="stat-box">ALIVE <span id="hud-alive">0</span></div>
+        <div class="stat-box">KILLS <span id="hud-kills">0</span></div>
+        <div class="stat-box gold">💎 <span id="hud-diamonds">500</span></div>
+        <div class="stat-box">LVL <span id="hud-level">1</span></div>
+      </div>
+      <div id="kill-feed" class="kill-feed"></div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <div class="hud-bottom">
+      <div class="hp-wrap">
+        <div class="hp-bar"><div id="hp-fill" class="hp-fill"></div></div>
+        <span id="hp-text">100 HP</span>
+      </div>
+      <div class="action-bar">
+        <button id="medkit-btn" class="hud-btn">🩹 <span id="hud-meds">2</span></button>
+        <div class="ammo-box"><span id="hud-ammo">30</span>/30</div>
+        <button id="reload-btn" class="hud-btn">↻ R</button>
+        <button id="exit-btn" class="hud-btn danger">LOBBY</button>
+      </div>
+    </div>
+
+    <div id="touch-controls" class="touch-controls">
+      <div id="stick-move" class="stick"><div class="knob"></div></div>
+      <button id="btn-fire" class="fire-touch">FIRE</button>
+    </div>
+
+    <div id="elim-overlay" class="overlay hidden">
+      <div class="overlay-card">
+        <h2>ELIMINATED</h2>
+        <p id="elim-info">Eliminated by —</p>
+        <div class="overlay-actions">
+          <button id="respawn-btn" class="play-btn">PLAY AGAIN</button>
+          <button id="back-lobby-btn" class="secondary-btn">BACK TO LOBBY</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

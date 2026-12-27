@@ -1,0 +1,91 @@
+{
+  "week": 1,
+  "updatedAt": "2026-12-27",
+  "bundles": [
+    {
+      "id": "golden-hiphop",
+      "name": "Golden Hip-Hop",
+      "rarity": "MYTHIC",
+      "priceDiamonds": 0,
+      "featured": true,
+      "week": 1,
+      "description": "Signature PRC Golden Street Hoodie, Chain & Crown Cap.",
+      "colors": {
+        "primary": "#f5b82e",
+        "secondary": "#1a1408",
+        "accent": "#ffe680",
+        "cap": "#f5b82e",
+        "chain": "#fff0a8"
+      },
+      "defaultOwned": true
+    },
+    {
+      "id": "cyber-crimson",
+      "name": "Cyber Crimson",
+      "rarity": "LEGENDARY",
+      "priceDiamonds": 250,
+      "featured": true,
+      "week": 1,
+      "description": "Tactical red-black street armor with glowing visor.",
+      "colors": {
+        "primary": "#ff2d55",
+        "secondary": "#180a0f",
+        "accent": "#ff8fa3",
+        "cap": "#ff2d55",
+        "chain": "#ffd1dc"
+      },
+      "defaultOwned": false
+    },
+    {
+      "id": "ice-phantom",
+      "name": "Ice Phantom",
+      "rarity": "EPIC",
+      "priceDiamonds": 180,
+      "featured": false,
+      "week": 1,
+      "description": "Arctic cyan hoodie with frost trim and silver chain.",
+      "colors": {
+        "primary": "#22d3ee",
+        "secondary": "#082028",
+        "accent": "#a5f3fc",
+        "cap": "#06b6d4",
+        "chain": "#e0f2fe"
+      },
+      "defaultOwned": false
+    },
+    {
+      "id": "royal-viper",
+      "name": "Royal Viper",
+      "rarity": "LEGENDARY",
+      "priceDiamonds": 300,
+      "featured": false,
+      "week": 1,
+      "description": "Emerald-gold pro esports jacket with viper crest.",
+      "colors": {
+        "primary": "#10b981",
+        "secondary": "#062118",
+        "accent": "#6ee7b7",
+        "cap": "#059669",
+        "chain": "#fde047"
+      },
+      "defaultOwned": false
+    },
+    {
+      "id": "shadow-samurai",
+      "name": "Shadow Samurai",
+      "rarity": "MYTHIC",
+      "priceDiamonds": 450,
+      "featured": true,
+      "week": 2,
+      "description": "Weekly Drop: Violet-gold stealth coat & neon headband.",
+      "colors": {
+        "primary": "#a855f7",
+        "secondary": "#150924",
+        "accent": "#f5d0fe",
+        "cap": "#7e22ce",
+        "chain": "#facc15"
+      },
+      "defaultOwned": false
+    }
+  ]
+}
